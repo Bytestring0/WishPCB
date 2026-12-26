@@ -139,7 +139,7 @@ const pcb = topology(await eda.pcb_Net.getNetlist());
 const pads = await readPads();
 const lines = (await traces.getAll()).map(t => ({
     id:t.getState_PrimitiveId(), net:t.getState_Net(), width:t.getState_LineWidth(),
-    layer:t.getState_Layer(), from:[t.getState_StartX(),t.getState_StartY()], to:[t.getState_EndX(),t.getState_EndY()]
+    locked:t.getState_PrimitiveLock(), layer:t.getState_Layer(), from:[t.getState_StartX(),t.getState_StartY()], to:[t.getState_EndX(),t.getState_EndY()]
 }));
 const outlines = (await eda.pcb_PrimitivePolyline.getAll(undefined,11)).map(p => p.getState_Polygon().getSource());
 const drc = await eda.pcb_Drc.checkDetailed();

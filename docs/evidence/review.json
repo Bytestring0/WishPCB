@@ -1,0 +1,81 @@
+{
+  "01": {
+    "source_record": "01.json",
+    "revision": "c6b2cfab009289ddad78255c80e77d3769b74308c9c509b1a5603067d66fd4ff",
+    "erc": [],
+    "drc": {
+      "state": "passed",
+      "totalCount": 0,
+      "failedItems": 0,
+      "violations": [],
+      "checkedAt": 1798288762138
+    },
+    "locked_by_id": {
+      "046814d663b01bfe": false,
+      "25b1052a831ed4e9": false,
+      "3a82785451ca6b4d": false,
+      "65151dd2554b3aa2": false,
+      "9d2fe3f37923a6a4": false,
+      "a63781289f882a94": false,
+      "af8249c07078d28f": false,
+      "ca3ac131b69ce55c": false,
+      "e9b7779281805de9": false
+    }
+  },
+  "02": {
+    "source_record": "02.json",
+    "revision": "2b5fafd5f390a205071dc67c902a83f37bc3aa36c91af08b2eada70e95ab191d",
+    "erc": [],
+    "drc": {
+      "state": "passed",
+      "totalCount": 0,
+      "failedItems": 0,
+      "violations": [],
+      "checkedAt": 1798288797259
+    },
+    "locked_by_id": {
+      "046814d663b01bfe": false,
+      "25b1052a831ed4e9": false,
+      "3a82785451ca6b4d": false,
+      "65151dd2554b3aa2": false,
+      "9d2fe3f37923a6a4": false,
+      "a63781289f882a94": false,
+      "af8249c07078d28f": false,
+      "ca3ac131b69ce55c": false,
+      "e9b7779281805de9": false
+    }
+  },
+  "review": {
+    "revision": "c6b2cfab009289ddad78255c80e77d3769b74308c9c509b1a5603067d66fd4ff",
+    "net": "MID",
+    "scope": "net",
+    "before_nm": [
+      [
+        "25b1052a831ed4e9",
+        254000
+      ],
+      [
+        "af8249c07078d28f",
+        254000
+      ],
+      [
+        "e9b7779281805de9",
+        254000
+      ]
+    ],
+    "width_nm": 406400,
+    "recheck_ids": [
+      "25b1052a831ed4e9",
+      "af8249c07078d28f",
+      "e9b7779281805de9"
+    ],
+    "unknown_locks": [],
+    "schema_version": "0.1",
+    "mode": "offline_review",
+    "write_count": 3,
+    "recheck_count": 3,
+    "observed_fields_match": true,
+    "candidate": "2b5fafd5f390a205071dc67c902a83f37bc3aa36c91af08b2eada70e95ab191d",
+    "protected_tracks": 6
+  }
+}

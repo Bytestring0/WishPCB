@@ -82,10 +82,29 @@ def main():
     build.add_argument("plan", type=Path)
     build.add_argument("output", type=Path)
     build.add_argument("--base", type=Path)
+    review = sub.add_parser("review", help="离线预览线宽改版，可与另一份 EDA 回读记录比对")
+    review.add_argument("baseline", type=Path)
+    target = review.add_mutually_exclusive_group(required=True)
+    target.add_argument("--segment")
+    target.add_argument("--net")
+    review.add_argument("--width", required=True)
+    review.add_argument("--compare", type=Path)
     sub.add_parser("doctor")
     args = parser.parse_args()
     if args.command == "doctor":
         print(eda.cli("doctor"))
+    elif args.command == "review":
+        from .ir import Snapshot
+        from .review import WidthPlan
+        try:
+            base = Snapshot.from_report(read(args.baseline))
+            plan = WidthPlan.propose(base, args.width, net=args.net, segment=args.segment)
+            result = plan.preview()
+            if args.compare:
+                result.update(plan.compare(base, Snapshot.from_report(read(args.compare))))
+        except (OSError, ValueError, TypeError, KeyError) as exc:
+            parser.error(f"离线审阅未通过，{exc}")
+        print(json.dumps(result, indent=2, ensure_ascii=False))
     elif args.command == "ask":
         plan, source = model.propose(args.wish)
         write(args.output, plan)
