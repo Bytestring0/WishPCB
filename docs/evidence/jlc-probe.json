@@ -1,0 +1,87 @@
+{
+  "focus": {
+    "net": "SENSE_IN",
+    "id": "65151dd2554b3aa2",
+    "selected": true,
+    "readBack": true,
+    "viewport": {
+      "left": -231.34948096885813,
+      "right": 24.429065743944633,
+      "bottom": -83.92733564013841,
+      "top": 127.0069204152249
+    },
+    "cleared": true,
+    "highlight": true,
+    "restored": true
+  },
+  "dfm": {
+    "available": false,
+    "reason": "NOT_PRIVATE",
+    "buildType": "unknown"
+  },
+  "drc": {
+    "state": "passed",
+    "totalCount": 0,
+    "failedItems": 0,
+    "violations": [],
+    "checkedAt": 1798287788503
+  },
+  "refs": [
+    "H1",
+    "R1",
+    "R2"
+  ],
+  "reconciliation": {
+    "refs": [
+      "H1",
+      "R1",
+      "R2"
+    ],
+    "smd": [
+      "R1",
+      "R2"
+    ],
+    "non_smd": [
+      "H1"
+    ]
+  },
+  "version": "4.1.140.8cc86230",
+  "time": "2026-12-26T12:23:13.392333+00:00",
+  "project_files": {
+    "board.eprj3": "927e2f99aaa906be8c7ce20fe14129b9e4f770ef299ce1d21c41b9b1940fe108",
+    "panel/Panel1.epan2": "1f62b045b8eae50b7c2b18c62f6b52c2dfaaa1dafd08a30bf13af9b5f2930735",
+    "pcb/PCB1.epcb2": "9370fb082a445061c6502c52017f580cf8878a678a3e29e07ac118e839293afc",
+    "sch/Schematic1/P1.esch2": "d9bf0778aa00eb61ce72aecddd30981d236c9923eb78af9f9fcac47a64d68e5b",
+    "sch/Schematic1/Schematic1.ecfg": "d295ffe046ae02b40265fd8e41b7aa605a78f447fe4be0c91acf4c098959d42e"
+  },
+  "gerber_entries": [
+    "Drill_PTH_Through.DRL",
+    "FlyingProbeTesting.json",
+    "Gerber_BoardOutlineLayer.GKO",
+    "Gerber_BottomLayer.GBL",
+    "Gerber_BottomSilkscreenLayer.GBO",
+    "Gerber_BottomSolderMaskLayer.GBS",
+    "Gerber_DrillDrawingLayer.GDD",
+    "Gerber_TopLayer.GTL",
+    "Gerber_TopPasteMaskLayer.GTP",
+    "Gerber_TopSilkscreenLayer.GTO",
+    "Gerber_TopSolderMaskLayer.GTS",
+    "PCB下单必读.txt"
+  ],
+  "scope": "local-probe-only",
+  "source_and_copy_unchanged": true,
+  "exports": {
+    "bom": {
+      "bytes": 526,
+      "sha256": "2c995ab411e2cfd7ecabbe611944253667a3dbb47838150bd8d8b09d4e08bd71"
+    },
+    "cpl": {
+      "bytes": 1526,
+      "sha256": "372666788fe2f1e342755bcb50f6f41bb76eb4c1617d610ce507210f788be25b"
+    },
+    "gerber": {
+      "bytes": 15021,
+      "sha256": "d073baf55d504f7e6528223be9f4d7ab1c8d405376c506d88abdeddcba0ab6bb"
+    }
+  }
+}
