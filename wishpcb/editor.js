@@ -21,6 +21,7 @@ for (let i=0; i<25; i++) {
 }
 ensure(boards.length === 1 && boards[0].schematic.page.length === 1, "expected one board and one page " + JSON.stringify(boards));
 const b = boards[0], s = b.schematic;
+if (spec.pcbUuid) ensure(b.pcb.uuid === spec.pcbUuid, "wrong PCB document");
 const scope = {projectId:b.parentProjectUuid, schematicName:s.name, pageName:s.page[0].name};
 
 function topology(raw) {
@@ -119,6 +120,22 @@ if (action === "build") {
     ensure(await eda.pcb_Document.save(), "PCB save failed");
     return {bom};
 }
+if (action === "patch_width") {
+    await open(b.pcb.uuid);
+    ensure(spec.pcbUuid && Number.isSafeInteger(spec.width_nm) && spec.width_nm > 0, "bad patch");
+    const source = new Map((await traces.getAll()).map(t => [t.getState_PrimitiveId(), t]));
+    const requested = new Map(spec.before_nm);
+    ensure(requested.size > 0 && requested.size === spec.before_nm.length, "bad target set");
+    for (const [id, previous] of requested) {
+        const t = source.get(id);
+        ensure(t && t.getState_Net() === spec.net && t.getState_PrimitiveLock() === false &&
+            Math.round(t.getState_LineWidth() * 25400) === previous, "stale or locked target " + id);
+    }
+    for (const id of requested.keys())
+        await traces.modify(id, {lineWidth: spec.width_nm / 25400});
+    ensure(await eda.pcb_Document.save(), "PCB save failed");
+    return {changed: [...requested.keys()]};
+}
 if (action === "widen") {
     await open(b.pcb.uuid);
     const selected = (await traces.getAll()).filter(t => t.getState_Net() === spec.net);
@@ -144,6 +161,3 @@ const lines = (await traces.getAll()).map(t => ({
 const outlines = (await eda.pcb_PrimitivePolyline.getAll(undefined,11)).map(p => p.getState_Polygon().getSource());
 const drc = await eda.pcb_Drc.checkDetailed();
 return {sch,erc,pcb,pads,lines,outlines,drc};
-
-
-

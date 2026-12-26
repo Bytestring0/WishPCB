@@ -9,15 +9,20 @@ def hashes(root):
             for p in sorted(root.rglob("*")) if p.is_file()}
 
 
+def check_rules(report):
+    require(report.get("erc") == [], "原理图检查有告警、错误或缺失")
+    drc = report.get("drc")
+    require(isinstance(drc, dict) and drc.get("state") == "passed" and
+            all(type(drc.get(k)) is int and drc[k] == 0 for k in ("totalCount", "failedItems"))
+            and drc.get("violations") == [], "PCB 检查失败或不完整")
+
+
 def check_report(report, shape):
     require(report["sch"] == report["pcb"] == NETS, "网表与预期不一致")
     require({k: v[2] for k, v in report["pads"].items()} ==
             {ref+"."+pin: net for ref, pins in NETS.items() for pin, net in pins.items()},
             "焊盘网络不匹配")
-    require(report["erc"] == [], "原理图检查有告警或错误")
-    drc = report["drc"]
-    require(drc["state"] == "passed" and drc["totalCount"] == drc["failedItems"] == 0
-            and drc["violations"] == [], "PCB 检查失败或不完整")
+    check_rules(report)
     require(len(report["lines"]) == 9 and len({t["id"] for t in report["lines"]}) == 9,
             "分压模块走线不完整")
     path, = report["outlines"]
@@ -46,17 +51,26 @@ def atoms(root):
 
 
 def check_patch(original, copy, spec, ids):
+    return audit_width(original, copy, spec["net"], spec["width_mil"], ids, whole_net=True)
+
+
+def audit_width(original, copy, net, width_mil, ids, *, whole_net=False):
+    """Check all PCB records independently of the editor's reported write set."""
     before, after = atoms(original), atoms(copy)
-    wanted = {k for k, v in before.items() if k[1] == "LINE" and v.get("netName") == spec["net"]}
-    require(wanted and {k[2] for k in wanted} == set(ids), "变更对象与预期不符")
+    ids = set(ids)
+    wanted = {k for k, v in before.items() if k[1] == "LINE" and v.get("netName") == net
+              and (whole_net or k[2] in ids)}
+    require(wanted and len(wanted) == len(ids) and {k[2] for k in wanted} == ids, "变更对象与预期不符")
     for k in wanted:
-        require(before[k]["width"] < spec["width_mil"], "目标线宽未增加")
-        before[k]["width"] = spec["width_mil"]
+        require(not before[k].get("locked") and before[k]["width"] < width_mil, "走线锁定或目标未加宽")
+        require(k in after and isclose(after[k]["width"], width_mil, rel_tol=0, abs_tol=0.5/25400),
+                "线宽没有按计划落盘")
+        before[k]["width"] = after[k]["width"]
     # The editor regenerates teardrop paths and IDs around changed segments.
     # Compare attachment identities, layers and metadata instead of volatile IDs.
     def derived(records):
         keys = [k for k, v in records.items() if k[1] == "TEARDROP" and
-                v.get("netName") == spec["net"] and set(ids).intersection(v["refs"])]
+                v.get("netName") == net and ids.intersection(v["refs"])]
         signatures = []
         for k in keys:
             v = records.pop(k)
