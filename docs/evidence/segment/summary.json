@@ -1,0 +1,51 @@
+{
+  "state": "verified",
+  "history": [
+    "received",
+    "specified",
+    "planned",
+    "writing",
+    "staged",
+    "verified"
+  ],
+  "mode": "project",
+  "proposal": {
+    "width": "16mil",
+    "segment": "e9b7779281805de9"
+  },
+  "plan": {
+    "revision": "c6b2cfab009289ddad78255c80e77d3769b74308c9c509b1a5603067d66fd4ff",
+    "net": "MID",
+    "scope": "segment",
+    "before_nm": [
+      [
+        "e9b7779281805de9",
+        254000
+      ]
+    ],
+    "width_nm": 406400,
+    "recheck_ids": [
+      "25b1052a831ed4e9",
+      "af8249c07078d28f",
+      "e9b7779281805de9"
+    ],
+    "unknown_locks": [],
+    "schema_version": "0.1",
+    "mode": "project",
+    "write_count": 1,
+    "recheck_count": 3
+  },
+  "result": {
+    "observed_fields_match": true,
+    "candidate": "e60c97f8c7b3672ed0ee389545518cb33ef4c23ed02d4e7be07aa5e20d2fdd6b",
+    "protected_tracks": 8,
+    "linked_teardrops": 2,
+    "changed_ids": [
+      "e9b7779281805de9"
+    ],
+    "protected_pcb_atoms": 388,
+    "schematic_bytes_unchanged": true,
+    "project": "candidate/board/board.eprj3",
+    "manufacturing": "not_evaluated"
+  }
+}

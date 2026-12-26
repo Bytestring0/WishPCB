@@ -6,7 +6,7 @@
 
 **当前开发通用内核。** [产品定义](docs/design/product.md) · [系统设计](docs/architecture.md) · [数据与增量协议](docs/design/contracts.md) · [嘉立创联动](docs/design/jlc.md)
 
-Phase 0 使用等阻分压模块验证工具链。选择板框和工艺后，程序到嘉立创系统库查料，在新工程中绘制原理图、导入 PCB、布局布线、保存、关窗、重开、核对网络并复验。改版只允许在副本里加宽一个网络。尚未完成自平衡控制板、桌面终端或实板点亮。
+Phase 0 使用等阻分压模块验证工具链。选择板框和工艺后，程序到嘉立创系统库查料，在新工程中绘制原理图、导入 PCB、布局布线、保存、关窗、重开、核对网络并复验。新版任务支持在独立副本中按图元 ID 加宽单段或按网络名加宽直线段。尚未完成自平衡控制板、桌面终端或实板点亮。
 
 [目标验收表](docs/acceptance.md) · [本机实测记录](docs/evidence/01.json) · [故障注入](docs/evidence/failure.json)
 
@@ -29,6 +29,20 @@ python -m wishpcb review docs/evidence/01.json --segment e9b7779281805de9 --widt
 预期以非零状态退出，并指出范围外走线。即使两版都通过 PCB 检查，整网修改仍违反了单段要求。
 
 此功能按整数纳米比对直线段、网络、焊盘位置、板框及部分文件摘要。早期记录缺少锁定状态，显示在 unknown_locks 中。另见[本机复开与锁定状态记录](docs/evidence/review.json)。仅支持当前回读格式和稳定图元 ID，不核验所有铜皮、过孔、泪滴或规则。结果用于离线审阅，不授予写权限，不表示已重新执行工程检查。
+
+## 保存任务，跨终端继续
+
+[任务运行时与实机教程](docs/jobs.md) · [单段改版实测](docs/evidence/segment/summary.json)
+
+下面以真实记录离线演练。第一步只指定一条线，程序追问目标宽度。第二步补充后可以查看计划，第三步核对候选。运行时仅用 Python 标准库。
+
+```powershell
+python -m wishpcb job start runs/replay docs/evidence/segment/before.json --segment e9b7779281805de9
+python -m wishpcb job resume runs/replay --width 16mil
+python -m wishpcb job resume runs/replay --compare docs/evidence/segment/after.json
+```
+
+预期依次得到 waiting_input、planned、compared。只改 1 段，复查同网 3 段，另有 8 段走线保持不变。使用 .eprj3 作为输入时会调用桌面 EDA，需另行执行 --apply 才能在新副本上写入。写入中断时先确认现场，不自动重放。
 
 ## 环境与启动
 
