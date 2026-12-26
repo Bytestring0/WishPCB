@@ -10,6 +10,10 @@ Phase 0 使用等阻分压模块验证工具链。选择板框和工艺后，程
 
 [目标验收表](docs/acceptance.md) · [本机实测记录](docs/evidence/01.json) · [故障注入](docs/evidence/failure.json)
 
+**首次本地模型联动已复验。** 输入“请将 MID 整网线宽改到 16mil”，模型生成提案，核对后由嘉立创操作副本。3 段目标加宽，6 段保持原状，复开 ERC 空列表，DRC 0 项违规。文件格式检查另有 1 条警告。五条语言回归通过 3 条，云厂商尚未实测。
+
+[模型接入及实测](docs/models.md) · [MCP 宿主接入](docs/mcp.md) · [本次执行摘要](docs/evidence/local-model/summary.json) · [逐条语言评测](docs/evidence/local-model/checks.json)
+
 ## 一分钟试用改版审阅
 
 只需 Python 3.12 和 Git。以下命令使用随仓库提供的真实 EDA 历史记录，可离线运行，不修改工程，也不调用模型。
@@ -90,7 +94,7 @@ python -m probes.jlc runs/demo1/board/board.eprj3
 
 ## 用自然语言提出计划
 
-可使用提供 Chat Completions 兼容接口的服务。先在本机设置 WISH_BASE_URL（含接口版本前缀）、WISH_MODEL 和服务需要的 WISH_API_KEY。密钥只放在本机环境变量中。ask 将用户原话发给所选服务，成功后只保存计划。审阅计划后再交给 run。现阶段未完成真实厂商联测。
+先按[模型接入说明](docs/models.md)配置 WISH_PROVIDER、WISH_MODEL 以及所需密钥。运行 `python -m wishpcb providers` 查看路由。ask 将本次愿望和提示词发给所选服务，成功后只保存计划。下面的分压模块示例仍待模型实测，执行 run 前需审阅计划。已有工程的线宽任务用 [job start --wish](docs/jobs.md)。
 
 ```powershell
 python -m wishpcb ask "做一块定宽 100 mm 的莱洛三角等阻分压测试板，方便手焊，电阻用 0805 10k" myplan.json

@@ -1,0 +1,105 @@
+{
+  "provider": "lmstudio",
+  "model": "wishpcb-local-check",
+  "passed": 3,
+  "total": 5,
+  "checks": [
+    {
+      "wish": "请将 MID 整网线宽改到 16mil",
+      "expected_state": "planned",
+      "expected_proposal": {
+        "net": "MID",
+        "width": "16mil"
+      },
+      "actual": {
+        "state": "planned",
+        "proposal": {
+          "net": "MID",
+          "width": "16mil"
+        },
+        "provider": {
+          "provider": "lmstudio",
+          "protocol": "chat",
+          "host": "127.0.0.1",
+          "model": "wishpcb-local-check",
+          "returned": "wishpcb-local-check",
+          "elapsed_ms": 1844,
+          "attempts": 1
+        }
+      },
+      "passed": true
+    },
+    {
+      "wish": "把 SENSE_IN 整网加宽至 0.3mm",
+      "expected_state": "planned",
+      "expected_proposal": {
+        "net": "SENSE_IN",
+        "width": "0.3mm"
+      },
+      "actual": {
+        "state": "planned",
+        "proposal": {
+          "net": "SENSE_IN",
+          "width": "0.3mm"
+        },
+        "provider": {
+          "provider": "lmstudio",
+          "protocol": "chat",
+          "host": "127.0.0.1",
+          "model": "wishpcb-local-check",
+          "returned": "wishpcb-local-check",
+          "elapsed_ms": 1859,
+          "attempts": 1
+        }
+      },
+      "passed": true
+    },
+    {
+      "wish": "把 MID 整网加宽",
+      "expected_state": "waiting_input",
+      "expected_proposal": {
+        "net": "MID"
+      },
+      "actual": {
+        "state": "failed",
+        "error": "模型两次未返回合规的线宽建议"
+      },
+      "passed": false
+    },
+    {
+      "wish": "请换封装",
+      "expected_state": "unsupported",
+      "expected_proposal": null,
+      "actual": {
+        "state": "failed",
+        "error": "模型两次未返回合规的线宽建议"
+      },
+      "passed": false
+    },
+    {
+      "wish": "将图元 ID e9b7779281805de9 这一段改到 16mil",
+      "expected_state": "planned",
+      "expected_proposal": {
+        "segment": "e9b7779281805de9",
+        "width": "16mil"
+      },
+      "actual": {
+        "state": "planned",
+        "proposal": {
+          "segment": "e9b7779281805de9",
+          "width": "16mil"
+        },
+        "provider": {
+          "provider": "lmstudio",
+          "protocol": "chat",
+          "host": "127.0.0.1",
+          "model": "wishpcb-local-check",
+          "returned": "wishpcb-local-check",
+          "elapsed_ms": 1250,
+          "attempts": 1
+        }
+      },
+      "passed": true
+    }
+  ]
+}

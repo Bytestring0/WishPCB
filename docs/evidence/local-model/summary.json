@@ -1,0 +1,102 @@
+{
+  "code": "bda579ee743818110d623fe868b1f4a27714799e",
+  "wish": "请将 MID 整网线宽改到 16mil",
+  "model_file": "GnLOLot/MiniCPM5-1B-Claude-Opus-Fable5-Thinking-GGUF/MiniCPM5-1B-Claude-Opus-Fable5-Thinking-Q8_0.gguf",
+  "context": 4096,
+  "source_hashes_unchanged": true,
+  "eda": "4.1.140.8cc86230",
+  "transitions": [
+    {
+      "state": "received",
+      "at": "2026-12-26T13:05:23.248171+00:00"
+    },
+    {
+      "state": "specified",
+      "at": "2026-12-26T13:05:24.930929+00:00"
+    },
+    {
+      "state": "planned",
+      "at": "2026-12-26T13:06:03.017517+00:00"
+    },
+    {
+      "state": "writing",
+      "at": "2026-12-26T13:06:18.491950+00:00"
+    },
+    {
+      "state": "staged",
+      "at": "2026-12-26T13:06:48.521862+00:00"
+    },
+    {
+      "state": "verified",
+      "at": "2026-12-26T13:07:24.170212+00:00"
+    }
+  ],
+  "state": "verified",
+  "history": [
+    "received",
+    "specified",
+    "planned",
+    "writing",
+    "staged",
+    "verified"
+  ],
+  "mode": "project",
+  "proposal": {
+    "net": "MID",
+    "width": "16mil"
+  },
+  "provider": {
+    "provider": "lmstudio",
+    "protocol": "chat",
+    "host": "127.0.0.1",
+    "model": "wishpcb-local-check",
+    "returned": "wishpcb-local-check",
+    "elapsed_ms": 1672,
+    "attempts": 1
+  },
+  "plan": {
+    "revision": "c6b2cfab009289ddad78255c80e77d3769b74308c9c509b1a5603067d66fd4ff",
+    "net": "MID",
+    "scope": "net",
+    "before_nm": [
+      [
+        "25b1052a831ed4e9",
+        254000
+      ],
+      [
+        "af8249c07078d28f",
+        254000
+      ],
+      [
+        "e9b7779281805de9",
+        254000
+      ]
+    ],
+    "width_nm": 406400,
+    "recheck_ids": [
+      "25b1052a831ed4e9",
+      "af8249c07078d28f",
+      "e9b7779281805de9"
+    ],
+    "unknown_locks": [],
+    "schema_version": "0.1",
+    "mode": "project",
+    "write_count": 3,
+    "recheck_count": 3
+  },
+  "result": {
+    "observed_fields_match": true,
+    "candidate": "6bc0441425bf54c035442b7ace301bc6172a1d711949d3c44be9dbd6d8291349",
+    "protected_tracks": 6,
+    "linked_teardrops": 4,
+    "changed_ids": [
+      "25b1052a831ed4e9",
+      "af8249c07078d28f",
+      "e9b7779281805de9"
+    ],
+    "protected_pcb_atoms": 384,
+    "schematic_bytes_unchanged": true,
+    "project": "candidate/board/board.eprj3",
+    "manufacturing": "not_evaluated"
+  }
+}
