@@ -1,6 +1,7 @@
 """A host can write JSON directly. This adapter is for chat-completions APIs."""
 import json
 import os
+import re
 from urllib.parse import urlparse
 from urllib.request import Request, urlopen
 
@@ -15,7 +16,7 @@ hand 表示手焊 0805 10k，basic 表示贴片电阻基础库 0603 1k，均使�
 禁止代码、额外字段或自行替换需求。"""
 
 
-def propose(wish):
+def _chat(wish, prompt):
     base = os.environ["WISH_BASE_URL"].rstrip("/")
     url = urlparse(base)
     require(url.scheme == "https" or (url.scheme == "http" and url.hostname in
@@ -24,12 +25,50 @@ def propose(wish):
     headers = {"Content-Type": "application/json"}
     if key := os.getenv("WISH_API_KEY"):
         headers["Authorization"] = "Bearer " + key
-    body = {"model": model, "messages": [{"role": "system", "content": PROMPT},
+    body = {"model": model, "messages": [{"role": "system", "content": prompt},
                                           {"role": "user", "content": wish}]}
     req = Request(base + "/chat/completions", json.dumps(body).encode(), headers)
     with urlopen(req, timeout=60) as response:
         data = json.load(response)
-    plan = json.loads(data["choices"][0]["message"]["content"])
+    return data["choices"][0]["message"]["content"], {
+        "host": url.hostname, "model": model, "returned": data.get("model")}
+
+
+def propose(wish):
+    text, source = _chat(wish, PROMPT)
+    plan = json.loads(text)
     if isinstance(plan, dict) and "blocked" in plan:
         raise ValueError(plan["blocked"])
-    return validate(plan), {"host": url.hostname, "model": model, "returned": data.get("model")}
+    return validate(plan), source
+
+
+WIDTH_PROMPT = """只抽取单一走线线宽调整要求。输出 JSON 对象，禁止脚本、路径和执行参数。
+明确整网时可用 {"net":"网络名","width":"0.4mm"}，明确单段且给出图元 ID 时可用
+{"segment":"图元ID","width":"16mil"}。只允许原文明确的字段，缺少的省略。
+范围不清不能扩展成整网。单位只允许 mm、mil 或 nm。不要取整或换算。
+若同时要求其他修改或不属于线宽调整，返回 {"blocked":"原因"}。"""
+
+
+def extract_width(wish):
+    """Only the wish is sent. One schema repair is allowed, never an EDA retry."""
+    from .ir import length_nm
+    for attempt in range(2):
+        prompt = WIDTH_PROMPT + ("\n上次格式有误，严格按上述字段输出单个 JSON 对象。" if attempt else "")
+        text, provider = _chat(wish, prompt)
+        try:
+            fields = json.loads(text)
+            require(type(fields) is dict and all(type(v) is str and v.strip() for v in fields.values()),
+                    "模型输出必须为字符串字段")
+            if set(fields) != {"blocked"}:
+                require(set(fields) <= {"segment", "net", "width"} and not ("segment" in fields and "net" in fields),
+                        "模型输出包含非法操作")
+                if "width" in fields:
+                    values = re.findall(r"(?<![0-9.+-])[0-9]+(?:\.[0-9]+)?\s*(?:mm|mil|nm)(?![A-Za-z])", wish)
+                    require(length_nm(fields["width"]) in [length_nm(v) for v in values],
+                            "目标线宽必须来自明确量值")
+                for key in ("segment", "net"):
+                    require(key not in fields or fields[key] in wish, "目标不在原话中")
+            return fields, {**provider, "attempts": attempt + 1}
+        except (TypeError, ValueError):
+            if attempt:
+                raise ValueError("模型两次未返回合规的线宽建议") from None

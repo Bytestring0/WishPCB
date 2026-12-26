@@ -89,10 +89,49 @@ def main():
     target.add_argument("--net")
     review.add_argument("--width", required=True)
     review.add_argument("--compare", type=Path)
+    jobs = sub.add_parser("job", help="保存、补充或恢复线宽改版任务")
+    actions = jobs.add_subparsers(dest="action", required=True)
+    for action in ("start", "resume", "status"):
+        task = actions.add_parser(action)
+        task.add_argument("directory", type=Path)
+        if action == "status":
+            continue
+        if action == "start":
+            task.add_argument("source", type=Path, help=".eprj3 工程索引或离线回读 JSON")
+        target = task.add_mutually_exclusive_group()
+        target.add_argument("--segment")
+        target.add_argument("--net")
+        task.add_argument("--width")
+        task.add_argument("--wish", help="将此文本发给已配置的模型")
+        if action == "resume":
+            decision = task.add_mutually_exclusive_group()
+            decision.add_argument("--compare", type=Path, help="离线比对候选记录")
+            decision.add_argument("--apply", action="store_true", help="仅在项目副本上执行预览计划")
+            decision.add_argument("--recheck", action="store_true", help="中断写入后只读核对副本")
     sub.add_parser("doctor")
     args = parser.parse_args()
     if args.command == "doctor":
         print(eda.cli("doctor"))
+    elif args.command == "job":
+        from . import jobs
+        try:
+            if args.action == "status":
+                job = jobs.Journal(args.directory)
+                if job.state == "new":
+                    parser.error("任务不存在")
+                result = job.summary()
+            else:
+                fields = {k: vars(args)[k] for k in ("net", "width", "segment") if vars(args)[k] is not None}
+                if args.action == "start":
+                    result = jobs.start(args.directory, args.source, fields=fields, wish=args.wish)
+                else:
+                    result = jobs.resume(args.directory, fields=fields, wish=args.wish,
+                                         compare=args.compare, apply=args.apply, recheck=args.recheck)
+        except (OSError, ValueError, TypeError, KeyError) as exc:
+            parser.error(str(exc))
+        print(json.dumps(result, indent=2, ensure_ascii=False))
+        if result["state"] in {"unknown", "failed", "conflict", "unsupported"}:
+            raise SystemExit(2)
     elif args.command == "review":
         from .ir import Snapshot
         from .review import WidthPlan
