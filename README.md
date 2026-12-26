@@ -4,9 +4,11 @@
 
 #嘉立创EDA AI生态热身赛
 
-**当前能跑通的是一个等阻分压测试模块。** 选择板框和工艺后，程序到嘉立创系统库查料，在新工程中绘制原理图、导入 PCB、布局布线、保存、关窗、重开、核对网络并复验。改版只允许在副本里加宽一个网络。尚未完成自平衡控制板、桌面终端或实板点亮。
+**当前在设计通用系统。** [产品定义](docs/design/product.md) · [系统设计](docs/architecture.md) · [数据与增量协议](docs/design/contracts.md) · [嘉立创联动](docs/design/jlc.md)
 
-[架构与排期](docs/architecture.md) · [目标验收表](docs/acceptance.md) · [本机实测记录](docs/evidence/01.json) · [故障注入](docs/evidence/failure.json)
+以下是 Phase 0 的等阻分压技术验证。 选择板框和工艺后，程序到嘉立创系统库查料，在新工程中绘制原理图、导入 PCB、布局布线、保存、关窗、重开、核对网络并复验。改版只允许在副本里加宽一个网络。尚未完成自平衡控制板、桌面终端或实板点亮。
+
+[目标验收表](docs/acceptance.md) · [本机实测记录](docs/evidence/01.json) · [故障注入](docs/evidence/failure.json)
 
 ## 环境与启动
 
@@ -41,6 +43,16 @@ python -m wishpcb.fault runs/demo1 runs/fault-demo
 | 负例 | 在一次性副本跨接不同网络 | 原始 DRC 通过，注入后至少一项指向该走线，删除故障走线后再次通过 |
 
 三例共用等阻分压拓扑。H1.1 为 SENSE_IN，H1.2 为 MID，H1.3 为 REF_LOW。理想空载中点电压等于两端电压平均值。两种阻值的输入阻抗不同，仅用于演示指定工艺下的测试模块，不能对任意工程自动替换。尺寸为演示值，实际成品尺寸待机械确认。
+
+## 验证嘉立创联动
+
+运行早期用例 01 后，可在一次性副本探测原生画布定位、DFM 能力并在内存导出 Gerber、BOM、坐标表。探针核对位号、BOM 数量和两表封装，仅输出 JSON 诊断。不会提交订单或发送 BOM 到商城。
+
+```powershell
+python -m probes.jlc runs/demo1/board/board.eprj3
+```
+
+[本机记录](docs/evidence/jlc-probe.json)显示图元选中、缩放和网络高亮接口均成功，DFM 不可用，PCB 规则检查独立通过。可见窗口联动与真实工厂审查尚未完成。
 
 ## 用自然语言提出计划
 

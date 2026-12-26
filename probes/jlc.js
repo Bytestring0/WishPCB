@@ -45,4 +45,3 @@ const bom = await bytes(await m.getBomFile("bom", "csv"));
 const cpl = await bytes(await m.getPickAndPlaceFile("placement", "csv", "mm"));
 const gerber = await bytes(await m.getGerberFile("fab"));
 return {focus, dfm, drc, refs, bom, cpl, gerber};
-
