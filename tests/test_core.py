@@ -61,9 +61,9 @@ class Core(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,"范围外"):
                 check_patch(a,b,case(2),["MID"])
 
-    @patch.dict("os.environ",WISH_MODEL="test-model",WISH_BASE_URL="http://localhost:1234/v1")
-    @patch("wishpcb.model.urlopen")
+    @patch.dict("os.environ",WISH_PROVIDER="compatible",WISH_MODEL="test-model",WISH_BASE_URL="http://localhost:1234/v1")
+    @patch("wishpcb.providers.build_opener")
     def test_protocol_only(self, request):
-        request.return_value.__enter__.return_value.read.return_value = json.dumps({
+        request.return_value.open.return_value.__enter__.return_value.read.return_value = json.dumps({
             "choices":[{"message":{"content":json.dumps(case(2))}}]}).encode()
         self.assertEqual(propose("MID 加宽到 16 mil")[0],case(2))

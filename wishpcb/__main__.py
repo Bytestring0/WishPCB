@@ -108,9 +108,14 @@ def main():
             decision.add_argument("--compare", type=Path, help="离线比对候选记录")
             decision.add_argument("--apply", action="store_true", help="仅在项目副本上执行预览计划")
             decision.add_argument("--recheck", action="store_true", help="中断写入后只读核对副本")
+    sub.add_parser("providers", help="显示支持的模型协议和默认服务地址")
     sub.add_parser("doctor")
     args = parser.parse_args()
-    if args.command == "doctor":
+    if args.command == "providers":
+        from .providers import ROUTES
+        for name, (protocol, url) in ROUTES.items():
+            print(name, protocol, url or "WISH_BASE_URL")
+    elif args.command == "doctor":
         print(eda.cli("doctor"))
     elif args.command == "job":
         from . import jobs
@@ -145,7 +150,10 @@ def main():
             parser.error(f"离线审阅未通过，{exc}")
         print(json.dumps(result, indent=2, ensure_ascii=False))
     elif args.command == "ask":
-        plan, source = model.propose(args.wish)
+        try:
+            plan, source = model.propose(args.wish)
+        except (KeyError, ValueError, TypeError) as exc:
+            parser.error(f"无法生成计划，{exc}")
         write(args.output, plan)
         print(source, plan)
     else:

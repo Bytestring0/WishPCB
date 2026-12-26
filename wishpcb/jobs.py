@@ -55,7 +55,7 @@ def specify(job, fields, wish):
         try:
             fields, provider = model.extract_width(wish)
         except KeyError as exc:
-            if exc.args[0] in ("WISH_MODEL", "WISH_BASE_URL"):
+            if exc.args[0] in ("WISH_MODEL", "WISH_BASE_URL", "WISH_API_KEY"):
                 job.move("waiting_input", question="未配置模型。可设置环境变量后重提愿望，或直接指定目标和宽度")
                 return
             raise ValueError("模型响应结构异常") from None

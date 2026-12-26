@@ -1,10 +1,8 @@
-"""A host can write JSON directly. This adapter is for chat-completions APIs."""
+"""Model proposals are untrusted until validated."""
 import json
-import os
 import re
-from urllib.parse import urlparse
-from urllib.request import Request, urlopen
 
+from . import providers
 from .intent import validate, require
 
 PROMPT = """你是电路需求解析器。只返回一个 JSON 对象。当前版本只支持独立的等阻分压测试板和单网络加宽。
@@ -17,21 +15,12 @@ hand 表示手焊 0805 10k，basic 表示贴片电阻基础库 0603 1k，均使�
 
 
 def _chat(wish, prompt):
-    base = os.environ["WISH_BASE_URL"].rstrip("/")
-    url = urlparse(base)
-    require(url.scheme == "https" or (url.scheme == "http" and url.hostname in
-            ("localhost", "127.0.0.1", "::1")), "远端模型须使用 HTTPS")
-    model = os.environ["WISH_MODEL"]
-    headers = {"Content-Type": "application/json"}
-    if key := os.getenv("WISH_API_KEY"):
-        headers["Authorization"] = "Bearer " + key
-    body = {"model": model, "messages": [{"role": "system", "content": prompt},
-                                          {"role": "user", "content": wish}]}
-    req = Request(base + "/chat/completions", json.dumps(body).encode(), headers)
-    with urlopen(req, timeout=60) as response:
-        data = json.load(response)
-    return data["choices"][0]["message"]["content"], {
-        "host": url.hostname, "model": model, "returned": data.get("model")}
+    schema = None
+    if prompt.startswith(WIDTH_PROMPT):
+        schema = {"type": "object", "properties": {
+            k: {"type": "string"} for k in ("net", "segment", "width", "blocked")},
+            "additionalProperties": False}
+    return providers.chat(wish, prompt, schema)
 
 
 def propose(wish):
@@ -42,11 +31,13 @@ def propose(wish):
     return validate(plan), source
 
 
-WIDTH_PROMPT = """只抽取单一走线线宽调整要求。输出 JSON 对象，禁止脚本、路径和执行参数。
-明确整网时可用 {"net":"网络名","width":"0.4mm"}，明确单段且给出图元 ID 时可用
-{"segment":"图元ID","width":"16mil"}。只允许原文明确的字段，缺少的省略。
-范围不清不能扩展成整网。单位只允许 mm、mil 或 nm。不要取整或换算。
-若同时要求其他修改或不属于线宽调整，返回 {"blocked":"原因"}。"""
+WIDTH_PROMPT = """Extract a single PCB trace width change from Chinese. Return JSON only. Copy the exact target identifier and exact width with unit from the user. For a whole net (整网/所有走线), use net. For one trace with an ID, use segment. Omit any missing field. Never invent values. For unsupported edits return {"blocked":"unsupported"}.
+Examples:
+把 VBUS 整网线宽改到 20mil => {"net":"VBUS","width":"20mil"}
+将图元 ID ab12 这一段改到 0.25mm => {"segment":"ab12","width":"0.25mm"}
+把 SDA 整网加宽 => {"net":"SDA"}
+换芯片 => {"blocked":"unsupported"}
+"""
 
 
 def extract_width(wish):
@@ -67,7 +58,13 @@ def extract_width(wish):
                     require(length_nm(fields["width"]) in [length_nm(v) for v in values],
                             "目标线宽必须来自明确量值")
                 for key in ("segment", "net"):
-                    require(key not in fields or fields[key] in wish, "目标不在原话中")
+                    if key in fields:
+                        literal = re.escape(fields[key])
+                        require(re.search(rf"(?<![A-Za-z0-9_]){literal}(?![A-Za-z0-9_])", wish),
+                                "目标不在原话中")
+                if "net" in fields:
+                    require(re.search(r"整网|全网|整个网络|所有走线|全部走线|整条网络|whole net|entire net",
+                                      wish, re.I), "未明确授权整网修改")
             return fields, {**provider, "attempts": attempt + 1}
         except (TypeError, ValueError):
             if attempt:
