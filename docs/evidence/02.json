@@ -1,0 +1,257 @@
+{
+  "sch": {
+    "R1": {
+      "1": "MID",
+      "2": "SENSE_IN"
+    },
+    "R2": {
+      "1": "REF_LOW",
+      "2": "MID"
+    },
+    "H1": {
+      "1": "SENSE_IN",
+      "2": "MID",
+      "3": "REF_LOW"
+    }
+  },
+  "erc": [],
+  "pcb": {
+    "H1": {
+      "1": "SENSE_IN",
+      "2": "MID",
+      "3": "REF_LOW"
+    },
+    "R1": {
+      "1": "MID",
+      "2": "SENSE_IN"
+    },
+    "R2": {
+      "1": "REF_LOW",
+      "2": "MID"
+    }
+  },
+  "pads": {
+    "H1.1": [
+      -100,
+      100,
+      "SENSE_IN"
+    ],
+    "H1.2": [
+      0,
+      100,
+      "MID"
+    ],
+    "H1.3": [
+      100,
+      100,
+      "REF_LOW"
+    ],
+    "R1.2": [
+      -139.4,
+      -170,
+      "SENSE_IN"
+    ],
+    "R1.1": [
+      -60.6,
+      -170,
+      "MID"
+    ],
+    "R2.2": [
+      60.6,
+      -170,
+      "MID"
+    ],
+    "R2.1": [
+      139.4,
+      -170,
+      "REF_LOW"
+    ]
+  },
+  "lines": [
+    {
+      "id": "65151dd2554b3aa2",
+      "net": "SENSE_IN",
+      "width": 10,
+      "layer": 1,
+      "from": [
+        -100,
+        100
+      ],
+      "to": [
+        -100,
+        -50
+      ]
+    },
+    {
+      "id": "ca3ac131b69ce55c",
+      "net": "SENSE_IN",
+      "width": 10,
+      "layer": 1,
+      "from": [
+        -100,
+        -50
+      ],
+      "to": [
+        -139.4,
+        -89.4
+      ]
+    },
+    {
+      "id": "3a82785451ca6b4d",
+      "net": "SENSE_IN",
+      "width": 10,
+      "layer": 1,
+      "from": [
+        -139.4,
+        -89.4
+      ],
+      "to": [
+        -139.4,
+        -170
+      ]
+    },
+    {
+      "id": "a63781289f882a94",
+      "net": "REF_LOW",
+      "width": 10,
+      "layer": 1,
+      "from": [
+        100,
+        100
+      ],
+      "to": [
+        100,
+        -50
+      ]
+    },
+    {
+      "id": "046814d663b01bfe",
+      "net": "REF_LOW",
+      "width": 10,
+      "layer": 1,
+      "from": [
+        100,
+        -50
+      ],
+      "to": [
+        139.4,
+        -89.4
+      ]
+    },
+    {
+      "id": "9d2fe3f37923a6a4",
+      "net": "REF_LOW",
+      "width": 10,
+      "layer": 1,
+      "from": [
+        139.4,
+        -89.4
+      ],
+      "to": [
+        139.4,
+        -170
+      ]
+    },
+    {
+      "id": "e9b7779281805de9",
+      "net": "MID",
+      "width": 16,
+      "layer": 1,
+      "from": [
+        0,
+        100
+      ],
+      "to": [
+        0,
+        -170
+      ]
+    },
+    {
+      "id": "25b1052a831ed4e9",
+      "net": "MID",
+      "width": 16,
+      "layer": 1,
+      "from": [
+        -60.60000000000001,
+        -170
+      ],
+      "to": [
+        0,
+        -170
+      ]
+    },
+    {
+      "id": "af8249c07078d28f",
+      "net": "MID",
+      "width": 16,
+      "layer": 1,
+      "from": [
+        0,
+        -170
+      ],
+      "to": [
+        60.60000000000001,
+        -170
+      ]
+    }
+  ],
+  "outlines": [
+    [
+      0,
+      2273.0326,
+      "ARC",
+      -60,
+      1968.5039,
+      -1136.5163,
+      "ARC",
+      -60,
+      -1968.5039,
+      -1136.5163,
+      "ARC",
+      -60,
+      0,
+      2273.0326
+    ]
+  ],
+  "drc": {
+    "state": "passed",
+    "totalCount": 0,
+    "failedItems": 0,
+    "violations": [],
+    "checkedAt": 1798285763943
+  },
+  "format": {
+    "P1.esch2": {
+      "records": 415,
+      "summary": {
+        "error": 0,
+        "warning": 1,
+        "info": 1,
+        "byCode": {
+          "COMPANION_MISSING": 1,
+          "REF_UNVERIFIABLE": 1
+        }
+      }
+    },
+    "PCB1.epcb2": {
+      "records": 406,
+      "summary": {
+        "error": 0,
+        "warning": 0,
+        "info": 1,
+        "byCode": {
+          "REF_UNVERIFIABLE": 1
+        }
+      }
+    }
+  },
+  "hashes": {
+    "board.eprj3": "4e0ad83c7e5c935587e0d515dba45760c8eb1c27693aa5e966e4e6789c8b7c4f",
+    "panel/Panel1.epan2": "1f62b045b8eae50b7c2b18c62f6b52c2dfaaa1dafd08a30bf13af9b5f2930735",
+    "pcb/PCB1.epcb2": "9e728b339953926d8f8e38ebd2bdd59d33a94ebc773ecca8f69784feaeba9141",
+    "sch/Schematic1/P1.esch2": "d9bf0778aa00eb61ce72aecddd30981d236c9923eb78af9f9fcac47a64d68e5b",
+    "sch/Schematic1/Schematic1.ecfg": "d295ffe046ae02b40265fd8e41b7aa605a78f447fe4be0c91acf4c098959d42e"
+  },
+  "time": "2026-12-26T11:49:25.454319+00:00",
+  "version": "4.1.140.8cc86230"
+}

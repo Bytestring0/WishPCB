@@ -1,0 +1,83 @@
+{
+  "id": "34004db178d814b0",
+  "before": {
+    "state": "passed",
+    "totalCount": 0,
+    "failedItems": 0,
+    "violations": [],
+    "checkedAt": 1798285852367
+  },
+  "fault": {
+    "state": "failed",
+    "totalCount": 3,
+    "failedItems": 0,
+    "violations": [
+      {
+        "ruleName": "copperThickness1oz",
+        "errorType": "Safe Spacing",
+        "layerIds": [
+          1
+        ],
+        "position": {
+          "x": 100,
+          "y": 100
+        },
+        "obj1": "a63781289f882a94",
+        "obj1Type": "Track",
+        "obj2": "34004db178d814b0",
+        "obj2Type": "Track",
+        "explanation": "copperThickness1oz",
+        "minDistance": 0,
+        "clearance": 0.40157,
+        "globalIndex": "err3"
+      },
+      {
+        "ruleName": "copperThickness1oz",
+        "errorType": "Safe Spacing",
+        "layerIds": [
+          1
+        ],
+        "position": {
+          "x": 100,
+          "y": 100
+        },
+        "obj1": "34004db178d814b0",
+        "obj1Type": "Track",
+        "obj2": "8961744023a3bf6ae13",
+        "obj2Type": "TH Pad",
+        "explanation": "copperThickness1oz",
+        "minDistance": 0,
+        "clearance": 0.59843,
+        "globalIndex": "err4"
+      },
+      {
+        "ruleName": "copperThickness1oz",
+        "errorType": "Safe Spacing",
+        "layerIds": [
+          1,
+          12
+        ],
+        "position": {
+          "x": 100,
+          "y": 100
+        },
+        "obj1": "34004db178d814b0",
+        "obj1Type": "Track",
+        "obj2": "8961744023a3bf6ae13",
+        "obj2Type": "Hole",
+        "explanation": "copperThickness1oz",
+        "minDistance": 0,
+        "clearance": 0.6929000000000001,
+        "globalIndex": "err5"
+      }
+    ],
+    "checkedAt": 1798285860387
+  },
+  "restored": {
+    "state": "passed",
+    "totalCount": 0,
+    "failedItems": 0,
+    "violations": [],
+    "checkedAt": 1798285861671
+  }
+}

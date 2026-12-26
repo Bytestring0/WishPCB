@@ -1,11 +1,66 @@
-# WishPCB · 愿板
+# WishPCB · 愿板（暂名）
 
-面向 DIY 创客的许愿式硬件生成与增量改版 Agent。
+面向 DIY 创客的许愿式硬件生成与改版 Agent，开发中。
 
 #嘉立创EDA AI生态热身赛
 
-## 开发起点
+**当前能跑通的是一个等阻分压测试模块。** 选择板框和工艺后，程序到嘉立创系统库查料，在新工程中绘制原理图、导入 PCB、布局布线、保存、关窗、重开、核对网络并复验。改版只允许在副本里加宽一个网络。尚未完成自平衡控制板、桌面终端或实板点亮。
 
-2026-12-26 在 Windows、Python 3.12、嘉立创 EDA 专业版 4.1.140 上做首次 CLI 探针。半离线无头会话可以生成本地工程，在第 11 层写入三段圆弧并保存。原理图尚无实际电路，零违规仅用于验证接口可用。
+[架构与排期](docs/architecture.md) · [目标验收表](docs/acceptance.md) · [本机实测记录](docs/evidence/01.json) · [故障注入](docs/evidence/failure.json)
 
-我们希望用户可以说出想做的硬件、工艺和希望保持不变的部分。模型提出有限操作，程序将其编译到工程副本。每次交付须说明改了什么、哪些检查实际执行、还有什么未经验证。
+## 环境与启动
+
+开发机为 Windows、Python 3.12 和嘉立创 EDA 专业版 4.1.140.8cc86230。Python 只使用标准库。安装专业版桌面客户端，完成首次启动和系统库访问配置，将 lceda-pro 加入 PATH。新建工程需要半离线模式和系统库网络访问。此版调用 4.1.118 才加入的画布等待接口，尚未适配赛事最低版本 4.1.70。建议先使用实测版本。
+
+在项目根目录打开 PowerShell，依次执行以下命令。
+
+```powershell
+lceda-pro --help
+python -m wishpcb doctor
+python -m unittest discover -s tests -v
+```
+
+服务尚未启动时 doctor 可能返回 connected=false，后续 open 可启动它。离线单测包含模拟协议响应，不能当作模型或 EDA 实测证据。
+
+## 三个可运行的早期案例
+
+命令使用新输出目录，拒绝覆盖。第二条依赖第一条。若重复运行请更换目录名并同步修改 --base 参数。已交付的本机结果在 runs/01、02、03 中，未加入 Git。运行需要等待编辑器启动、查库与同步。
+
+```powershell
+python -m wishpcb run cases/01.json runs/demo1
+python -m wishpcb run cases/02.json runs/demo2 --base runs/demo1
+python -m wishpcb run cases/03.json runs/demo3
+python -m wishpcb.fault runs/demo1 runs/fault-demo
+```
+
+| 用例 | 输入 | 预期结果 |
+| --- | --- | --- |
+| 01 | 定宽 100 mm 莱洛三角，手焊 | 编译三段 60° 真圆弧，R1/R2 为 0805、10 kΩ，三针排针 H1，9 段走线 |
+| 02 | 仅将 MID 加宽到 16 mil | 新工程的 3 段 MID 从 10 变为 16 mil，关联泪滴允许重建，原理图逐字节不变，其他网络不变 |
+| 03 | 72 × 46 mm 矩形，基础库电阻 | R1/R2 为 0603、1 kΩ，核对 Basic Part。H1 是直插扩展料，不承诺整板基础库或最低价 |
+| 负例 | 在一次性副本跨接不同网络 | 原始 DRC 通过，注入后至少一项指向该走线，删除故障走线后再次通过 |
+
+三例共用等阻分压拓扑。H1.1 为 SENSE_IN，H1.2 为 MID，H1.3 为 REF_LOW。理想空载中点电压等于两端电压平均值。两种阻值的输入阻抗不同，仅用于演示指定工艺下的测试模块，不能对任意工程自动替换。尺寸为演示值，实际成品尺寸待机械确认。
+
+## 用自然语言提出计划
+
+可使用提供 Chat Completions 兼容接口的服务。先在本机设置 WISH_BASE_URL（含接口版本前缀）、WISH_MODEL 和服务需要的 WISH_API_KEY。密钥只放在本机环境变量中。ask 将用户原话发给所选服务，成功后只保存计划。审阅计划后再交给 run。现阶段未完成真实厂商联测。
+
+```powershell
+python -m wishpcb ask "做一块定宽 100 mm 的莱洛三角等阻分压测试板，方便手焊，电阻用 0805 10k" myplan.json
+python -m wishpcb run myplan.json runs/custom
+python -m wishpcb ask "只把 MID 网络加宽到 16 mil" change.json
+python -m wishpcb run change.json runs/custom2 --base runs/custom
+```
+
+模型仅提供结构化提案，不能提交脚本。涉及未知模块、尺寸不合法、改版范围外的字段或基线哈希不符时，程序会阻止操作。模型仍可能误解意图，须核对计划。暂未实现通用自然语言自动纠错与多轮澄清。
+
+## 如何审阅结果
+
+- 通过桌面版打开输出目录中的 board/board.eprj3。复制时保留整个 board 目录，索引文件本身不含电路。手工编辑请另存副本，以免下一次改版的基线校验失败。
+- plan.json 是已接受的需求。editor.json 记录候选料号和库标识或改版对象。verification.json 保留原理图检查、PCB 详细 DRC、网络、焊盘、走线、板框、文件摘要和版本。result.json 仅在本阶段检查成功后写入。
+- 本机 4.1.140 保存时会省略部分界面配置。程序在关闭编辑器后按格式定义补齐 preferenceConfig 和 3 个 display 字段，内容见 view-defaults.json。未改动规则阈值。严格格式校验仍报告原理图默认画布警告和跨文件引用提示，详见验收表。
+- 当前仅处理程序生成的、单板单页、完整快照工程。空 JSON 索引触发默认图页的行为仅在本机版本实测。遇到源记录多版本、系统库变化或编辑器超时，保留失败目录供诊断。仅关闭本程序创建的会话。
+- **检查通过只覆盖测试模块。** 尚无工厂 DFM、真实成本、热设计、电机与电池审查、制造或实测结论。请勿据此下单生产旗舰板。
+
+项目按 [赛事说明](https://activity.jlc-bbs.com/activity-detail/26120400562) 准备，当前保留本地真实提交，仓库名称和开源许可证待定。
