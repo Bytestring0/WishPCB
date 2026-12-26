@@ -4,11 +4,31 @@
 
 #嘉立创EDA AI生态热身赛
 
-**当前在设计通用系统。** [产品定义](docs/design/product.md) · [系统设计](docs/architecture.md) · [数据与增量协议](docs/design/contracts.md) · [嘉立创联动](docs/design/jlc.md)
+**当前开发通用内核。** [产品定义](docs/design/product.md) · [系统设计](docs/architecture.md) · [数据与增量协议](docs/design/contracts.md) · [嘉立创联动](docs/design/jlc.md)
 
-以下是 Phase 0 的等阻分压技术验证。选择板框和工艺后，程序到嘉立创系统库查料，在新工程中绘制原理图、导入 PCB、布局布线、保存、关窗、重开、核对网络并复验。改版只允许在副本里加宽一个网络。尚未完成自平衡控制板、桌面终端或实板点亮。
+Phase 0 使用等阻分压模块验证工具链。选择板框和工艺后，程序到嘉立创系统库查料，在新工程中绘制原理图、导入 PCB、布局布线、保存、关窗、重开、核对网络并复验。改版只允许在副本里加宽一个网络。尚未完成自平衡控制板、桌面终端或实板点亮。
 
 [目标验收表](docs/acceptance.md) · [本机实测记录](docs/evidence/01.json) · [故障注入](docs/evidence/failure.json)
+
+## 一分钟试用改版审阅
+
+只需 Python 3.12 和 Git。以下命令使用随仓库提供的真实 EDA 历史记录，可离线运行，不修改工程，也不调用模型。
+
+```powershell
+git clone https://github.com/Bytestring0/WishPCB.git
+Set-Location WishPCB
+python -m wishpcb review docs/evidence/01.json --net MID --width 16mil --compare docs/evidence/02.json
+```
+
+预期有 3 段走线加宽，其他 6 段受保护，observed_fields_match 为 true。省略 --compare 可只预览。用同一个候选做下面的反例，要求只改其中一段。
+
+```powershell
+python -m wishpcb review docs/evidence/01.json --segment e9b7779281805de9 --width 16mil --compare docs/evidence/02.json
+```
+
+预期以非零状态退出，并指出范围外走线。即使两版都通过 PCB 检查，整网修改仍违反了单段要求。
+
+此功能按整数纳米比对直线段、网络、焊盘位置、板框及部分文件摘要。早期记录缺少锁定状态，显示在 unknown_locks 中。另见[本机复开与锁定状态记录](docs/evidence/review.json)。仅支持当前回读格式和稳定图元 ID，不核验所有铜皮、过孔、泪滴或规则。结果用于离线审阅，不授予写权限，不表示已重新执行工程检查。
 
 ## 环境与启动
 
