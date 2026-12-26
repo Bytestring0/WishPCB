@@ -1,4 +1,4 @@
-# WishPCB · 愿板（暂名）
+# WishPCB · 愿板
 
 面向 DIY 创客的许愿式硬件生成与改版 Agent，开发中。
 
@@ -6,7 +6,7 @@
 
 **当前在设计通用系统。** [产品定义](docs/design/product.md) · [系统设计](docs/architecture.md) · [数据与增量协议](docs/design/contracts.md) · [嘉立创联动](docs/design/jlc.md)
 
-以下是 Phase 0 的等阻分压技术验证。 选择板框和工艺后，程序到嘉立创系统库查料，在新工程中绘制原理图、导入 PCB、布局布线、保存、关窗、重开、核对网络并复验。改版只允许在副本里加宽一个网络。尚未完成自平衡控制板、桌面终端或实板点亮。
+以下是 Phase 0 的等阻分压技术验证。选择板框和工艺后，程序到嘉立创系统库查料，在新工程中绘制原理图、导入 PCB、布局布线、保存、关窗、重开、核对网络并复验。改版只允许在副本里加宽一个网络。尚未完成自平衡控制板、桌面终端或实板点亮。
 
 [目标验收表](docs/acceptance.md) · [本机实测记录](docs/evidence/01.json) · [故障注入](docs/evidence/failure.json)
 
@@ -75,4 +75,4 @@ python -m wishpcb run change.json runs/custom2 --base runs/custom
 - 当前仅处理程序生成的、单板单页、完整快照工程。空 JSON 索引触发默认图页的行为仅在本机版本实测。遇到源记录多版本、系统库变化或编辑器超时，保留失败目录供诊断。仅关闭本程序创建的会话。
 - **检查通过只覆盖测试模块。** 尚无工厂 DFM、真实成本、热设计、电机与电池审查、制造或实测结论。请勿据此下单生产旗舰板。
 
-项目按 [赛事说明](https://activity.jlc-bbs.com/activity-detail/26120400562) 准备，当前保留本地真实提交，仓库名称和开源许可证待定。
+项目按 [赛事说明](https://activity.jlc-bbs.com/activity-detail/26120400562) 准备，[GitHub 公开仓库](https://github.com/Bytestring0/WishPCB)保留了从立项开始的[开发记录](https://github.com/Bytestring0/WishPCB/commits/main/)。许可证待定。
